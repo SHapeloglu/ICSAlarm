@@ -100,16 +100,33 @@ object IcsParser {
             .trim()
             .ifEmpty { "Etkinlik" }
         val uid = ev.prop("UID")?.value?.trim()?.ifEmpty { null } ?: "$title@$startLocal"
+        val link = findMeetingLink(ev)
 
         return ImportedEvent(
             uid = uid,
             title = title,
             alarmTime = alarmLocal,
             repeatDays = rec.days,
-            meetingLink = findMeetingLink(ev),
-            ruleNote = rec.note
+            meetingLink = link,
+            ruleNote = rec.note,
+            startTime = startLocal,
+            endTime = end?.toLocalDateTime(),
+            // Konum çoğu zaman toplantı bağlantısıyla aynı; tekrar etmesin diye atlanır
+            location = textValue(ev, "LOCATION")?.takeIf { it != link },
+            organizer = ev.prop("ORGANIZER")?.let { personName(it) },
+            attendees = ev.props.filter { it.name == "ATTENDEE" }.map { personName(it) },
+            description = textValue(ev, "DESCRIPTION")
         )
     }
+
+    /** Metin özelliğini çözülmüş ve boşluksuz olarak döndürür. */
+    private fun textValue(ev: Component, name: String): String? =
+        ev.prop(name)?.value?.let { unescape(it).trim() }?.ifEmpty { null }
+
+    /** Kişi adını döndürür: önce CN parametresi, yoksa e-posta adresi. */
+    private fun personName(p: Prop): String =
+        p.params["CN"]?.trim()?.ifEmpty { null }
+            ?: p.value.trim().replace(Regex("^mailto:", RegexOption.IGNORE_CASE), "")
 
     private fun triggerTime(
         alarm: Component,
