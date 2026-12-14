@@ -42,7 +42,7 @@ class PeriodicSmsReceiver : BroadcastReceiver() {
 
         item.number?.let { number ->
             if (context.checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
-                Messenger.sendSms(context, number, item.message)
+                Messenger.sendSms(context, number, item.message, source = "Periyodik hatırlatma")
             } else {
                 AppLog.e(context, "periyodik SMS gönderilemedi, izin yok")
             }

@@ -166,7 +166,8 @@ class MainActivity : ComponentActivity() {
                         onPickDefaultSound = { pickSound(DEFAULT_TARGET) },
                         onDefaultVibrate = ::changeDefaultVibrate,
                         onClearSms = ::clearSms,
-                        onPeriodic = ::openPeriodic
+                        onPeriodic = ::openPeriodic,
+                        onSmsHistory = ::openSmsHistory
                     )
                     importChoice?.let { list ->
                         ImportChoiceDialog(
@@ -332,6 +333,10 @@ class MainActivity : ComponentActivity() {
         startActivity(Intent(this, PeriodicSmsActivity::class.java))
     }
 
+    private fun openSmsHistory() {
+        startActivity(Intent(this, SmsHistoryActivity::class.java))
+    }
+
     /** Alarm kaydındaki SMS numarasını siler. */
     private fun clearSms(uid: String) {
         events = store.update(uid) { it.copy(smsNumber = null) }
@@ -467,6 +472,7 @@ private fun AlarmScreen(
     onDelete: (String) -> Unit,
     onClearSms: (String) -> Unit,
     onPeriodic: () -> Unit,
+    onSmsHistory: () -> Unit,
     showLogPermission: Boolean,
     onLogPermission: () -> Unit,
     showBatteryWarning: Boolean,
@@ -489,7 +495,11 @@ private fun AlarmScreen(
             TextButton(onClick = onOpenSettings) { Text("Ayarlar") }
         }
 
-        OutlinedButton(onClick = onPeriodic) { Text("Periyodik SMS") }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(onClick = onPeriodic) { Text("Periyodik SMS") }
+            Spacer(Modifier.width(8.dp))
+            OutlinedButton(onClick = onSmsHistory) { Text("SMS geçmişi") }
+        }
         Spacer(Modifier.height(8.dp))
 
         DefaultsCard(

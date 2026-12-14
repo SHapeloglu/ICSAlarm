@@ -64,6 +64,15 @@
             android:exported="false"
             android:label="Periyodik SMS" />
 
+        <activity
+            android:name=".SmsHistoryActivity"
+            android:exported="false"
+            android:label="SMS geçmişi" />
+
+        <receiver
+            android:name=".alarm.SmsStatusReceiver"
+            android:exported="false" />
+
         <receiver
             android:name=".alarm.PeriodicSmsReceiver"
             android:exported="false" />

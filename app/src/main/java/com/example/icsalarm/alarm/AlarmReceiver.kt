@@ -41,6 +41,6 @@ class AlarmReceiver : BroadcastReceiver() {
             AppLog.e(context, "SMS gönderilemedi, izin yok: ${event.title}")
             return
         }
-        Messenger.sendSms(context, number, Messenger.messageFor(listOf(event)))
+        Messenger.sendSms(context, number, Messenger.messageFor(listOf(event)), source = "Toplantı alarmı")
     }
 }
