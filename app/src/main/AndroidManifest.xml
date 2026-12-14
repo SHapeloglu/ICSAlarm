@@ -19,6 +19,8 @@
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <!-- Toplantı bilgisini SMS ile başkasına doğrudan göndermek için -->
     <uses-permission android:name="android.permission.SEND_SMS" />
+    <!-- Telefondaki takvimden yaklaşan toplantıları okumak için (salt okunur) -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
 
     <application
         android:name=".IcsAlarmApp"

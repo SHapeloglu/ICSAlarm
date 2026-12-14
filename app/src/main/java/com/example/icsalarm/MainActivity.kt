@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.icsalarm.alarm.AlarmScheduler
 import com.example.icsalarm.alarm.Messenger
+import com.example.icsalarm.calendar.CalendarSource
 import com.example.icsalarm.data.AlarmDefaults
 import com.example.icsalarm.data.ImportStore
 import com.example.icsalarm.ics.IcsParser
@@ -121,6 +122,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val calendarPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) loadCalendar() else message = "Takvim izni verilmedi."
+    }
+
     private val requestNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) message = "Bildirim izni verilmedi; alarm ekranı görünmeyebilir."
     }
@@ -147,6 +152,7 @@ class MainActivity : ComponentActivity() {
                         events = events,
                         message = message,
                         onPick = { pickFile.launch(arrayOf("text/calendar", "*/*")) },
+                        onCalendar = ::importFromCalendar,
                         onOpenLink = ::openLink,
                         onOpenSettings = ::openAppSettings,
                         onTest = ::addTestAlarm,
@@ -291,10 +297,41 @@ class MainActivity : ComponentActivity() {
             return
         }
 
-        // Yeni alarmlar varsayılan ses ve titreşimi alır; mevcut alarmların ayarı store.merge içinde korunur
-        // Kime gönderileceği dialogda sorulur; alarm her durumda kurulur
-        importChoice = oneOff
-        message = "${oneOff.size} etkinlik bulundu."
+        offerImport(oneOff)
+    }
+
+    /**
+     * Bulunan etkinlikleri kime gönderileceği sorusuyla sunar. Yeni alarmlar varsayılan ses ve
+     * titreşimi alır; mevcut alarmların ayarı store.merge içinde korunur. Alarm her durumda kurulur.
+     */
+    private fun offerImport(list: List<ImportedEvent>) {
+        importChoice = list
+        message = "${list.size} etkinlik bulundu."
+    }
+
+    /** Takvim izni yoksa ister; varsa yaklaşan toplantıları takvimden okur. */
+    private fun importFromCalendar() {
+        if (checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED) {
+            loadCalendar()
+        } else {
+            calendarPermission.launch(Manifest.permission.READ_CALENDAR)
+        }
+    }
+
+    private fun loadCalendar() {
+        val found = try {
+            CalendarSource.upcoming(this)
+        } catch (e: SecurityException) {
+            AppLog.e(this, "takvim izni yok: ${e.message}")
+            message = "Takvim izni verilmedi."
+            return
+        }
+        if (found.isEmpty()) {
+            message = "Önümüzdeki 14 günde alarm kurulabilecek takvim etkinliği yok."
+            return
+        }
+        AppLog.i(this, "takvimden okundu: ${found.size} etkinlik")
+        offerImport(found)
     }
 
     /** Alarmları bu telefonda kurar ve listeyi günceller. */
@@ -462,6 +499,7 @@ private fun AlarmScreen(
     events: List<ImportedEvent>,
     message: String?,
     onPick: () -> Unit,
+    onCalendar: () -> Unit,
     onOpenLink: (String) -> Unit,
     onOpenSettings: () -> Unit,
     onTest: () -> Unit,
@@ -491,14 +529,18 @@ private fun AlarmScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = onPick) { Text("ICS dosyası ekle") }
             Spacer(Modifier.width(8.dp))
-            TextButton(onClick = onTest) { Text("Test (1 dk)") }
-            TextButton(onClick = onOpenSettings) { Text("Ayarlar") }
+            OutlinedButton(onClick = onCalendar) { Text("Takvimden ekle") }
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = onPeriodic) { Text("Periyodik SMS") }
             Spacer(Modifier.width(8.dp))
             OutlinedButton(onClick = onSmsHistory) { Text("SMS geçmişi") }
+        }
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onTest) { Text("Test (1 dk)") }
+            TextButton(onClick = onOpenSettings) { Text("Ayarlar") }
         }
         Spacer(Modifier.height(8.dp))
 
