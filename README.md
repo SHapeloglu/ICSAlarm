@@ -14,7 +14,7 @@ Alarm çaldığında toplantının bilgileri ekranda ve bildirimde görünür; i
 
 **Sınırlar**
 - Tüm gün etkinlikleri alınmaz.
-- ICS dosyasındaki tekrarlı etkinliklerde yalnızca bir sonraki oluşum için alarm kurulur.
+- ICS dosyasındaki tekrarlı etkinliklerden yalnızca günlük ve haftalık (gün seçmeli) kurallar desteklenir; bu alarmlar ilgili günlerde süresiz tekrarlar, bitiş tarihi ve tekrar sayısı (UNTIL / COUNT) uygulanmaz. Aralıklı, aylık ve yıllık kurallarda tek seferlik alarm kurulur.
 - Takvimden eklemede yalnızca önümüzdeki 14 gün okunur ve her oluşum ayrı alarm olur; katılımcı bilgisi okunmaz.
 - Aynı toplantı hem ICS dosyasıyla hem takvimden eklenirse iki alarm oluşur.
 
