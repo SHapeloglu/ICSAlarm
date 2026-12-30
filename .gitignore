@@ -6,3 +6,8 @@ build/
 app/build/
 captures/
 .DS_Store
+
+# Gradle/JVM çökme ve yeniden oynatma artıkları, Kotlin derleyici önbelleği
+hs_err_pid*.log
+replay_pid*.log
+.kotlin/

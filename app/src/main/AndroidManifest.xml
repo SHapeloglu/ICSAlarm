@@ -1,14 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Saat uygulamasını bulmak için (Android 11+ paket görünürlüğü) -->
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.SET_ALARM" />
-        </intent>
-    </queries>
+    <!-- Bildirim (alarm ekranı) ve ön plan servisi için -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Alarm alıcısından çalma servisine geçerken cihazı uyanık tutmak için -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Pil kısıtlaması yüzünden alarmın gecikmemesi için (kullanıcı bir kez onaylar) -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Telefon açılınca alarmları yeniden kurmak için -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Alarm uygulaması olarak tam zamanlı alarm kurmak için (Android 14+ bunu sistem alarmları için şart koşuyor) -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Hata logunu Download/icsalarm.log dosyasına doğrudan yazmak ve SSH ile okumak için (kullanıcı bir kez onaylar) -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <!-- Toplantı bilgisini SMS ile başkasına doğrudan göndermek için -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <!-- Telefondaki takvimden yaklaşan toplantıları okumak için (salt okunur) -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
 
     <application
+        android:name=".IcsAlarmApp"
         android:allowBackup="true"
         android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
@@ -39,6 +54,50 @@
                 <data android:mimeType="text/calendar" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".alarm.RingActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance" />
+
+        <activity
+            android:name=".PeriodicSmsActivity"
+            android:exported="false"
+            android:label="Periyodik SMS" />
+
+        <activity
+            android:name=".SmsHistoryActivity"
+            android:exported="false"
+            android:label="SMS geçmişi" />
+
+        <receiver
+            android:name=".alarm.SmsStatusReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".alarm.PeriodicSmsReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".alarm.AlarmReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".alarm.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".alarm.RingService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
     </application>
 
 </manifest>
